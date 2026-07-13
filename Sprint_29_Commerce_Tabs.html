@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprint 29 Commerce — Огляд спринту</title>
+<style>
+  :root{
+    --bg:#FAF8F3; --bg-card:#FFFFFF; --ink:#211F1A; --ink-soft:#5C584E;
+    --ink-faint:#918C7E; --line:#E4DFD2; --rust:#B14A2E; --rust-soft:#F2DDD3;
+    --navy:#2A3142; --navy-soft:#DEE2EA; --olive:#5C6B3F; --olive-soft:#E2E7D5;
+    --amber:#A6781F; --amber-soft:#F0E3C8; --slate:#6B7280; --slate-soft:#E7E8EA;
+    --radius:10px;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--ink); font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; font-size:15px; }
+
+  /* ===== TOP NAV ===== */
+  .topnav{
+    position:sticky; top:0; z-index:100;
+    background:var(--bg-card);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:stretch;
+    padding:0 32px;
+    gap:0;
+  }
+  .topnav .brand{
+    font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap;
+    display:flex; align-items:center; padding-right:28px;
+    border-right:1px solid var(--line); margin-right:4px;
+  }
+  .topnav .brand span{ color:var(--rust); margin-right:6px; font-size:16px; }
+  .tab-btn{
+    background:none; border:none; cursor:pointer;
+    font-family:inherit; font-size:13px; font-weight:500; color:var(--ink-faint);
+    padding:16px 18px; border-bottom:2px solid transparent;
+    transition:color .15s, border-color .15s;
+    white-space:nowrap;
+  }
+  .tab-btn:hover{ color:var(--ink); }
+  .tab-btn.active{ color:var(--rust); border-bottom-color:var(--rust); }
+
+  /* ===== WRAP ===== */
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 32px 64px; }
+
+  /* ===== TAB PANELS ===== */
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  /* ===== HEADER (overview) ===== */
+  .page-header{ padding:48px 0 36px; border-bottom:1px solid var(--line); margin-bottom:40px; }
+  .eyebrow{
+    font-family:'SF Mono','Consolas','Menlo',monospace;
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--rust); margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:16px; height:1px; background:var(--rust); }
+  h1{ font-size:clamp(30px,4vw,48px); font-weight:700; line-height:1.05; letter-spacing:-.02em; margin-bottom:12px; }
+  .lede{ font-size:15px; color:var(--ink-soft); max-width:520px; line-height:1.6; margin-bottom:24px; }
+  .header-meta{ display:flex; flex-wrap:wrap; gap:28px; font-family:'SF Mono','Consolas','Menlo',monospace; font-size:11px; color:var(--ink-faint); }
+  .header-meta strong{ color:var(--ink); font-weight:600; }
+
+  /* ===== SECTION ===== */
+  .section{ padding:40px 0; border-bottom:1px solid var(--line); }
+  .section:last-child{ border-bottom:none; }
+  .section-label{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:8px; }
+  .section-label h2{ font-size:22px; font-weight:700; letter-spacing:-.01em; }
+  .section-label .note{ font-family:'SF Mono','Consolas','Menlo',monospace; font-size:11px; color:var(--ink-faint); }
+
+  /* ===== METRICS ===== */
+  .metrics{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .metric{ background:var(--bg-card); padding:22px 20px; flex:1 1 200px; }
+  .metric .num{ font-size:34px; font-weight:700; line-height:1; margin-bottom:6px; }
+  .metric .num span{ font-size:16px; color:var(--ink-faint); font-weight:400; }
+  .metric .lbl{ font-size:13px; color:var(--ink-soft); }
+
+  /* ===== STATUS BAR ===== */
+  .status-bar{ display:flex; height:32px; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .status-seg{ display:flex; align-items:center; justify-content:center; font-family:'SF Mono','Consolas','Menlo',monospace; font-size:10.5px; color:#fff; }
+  .status-legend{ display:flex; flex-wrap:wrap; gap:20px; margin-top:14px; font-size:13px; color:var(--ink-soft); }
+  .dot{ width:9px; height:9px; border-radius:2px; display:inline-block; margin-right:6px; vertical-align:middle; }
+
+  /* ===== AREA BARS ===== */
+  .area-row{ display:flex; align-items:center; gap:16px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .area-row:last-child{ border-bottom:none; }
+  .area-name{ font-size:14px; flex:0 0 220px; }
+  .area-bar-bg{ background:var(--slate-soft); border-radius:4px; height:14px; overflow:hidden; flex:1 1 auto; }
+  .area-bar-fill{ background:var(--navy); height:100%; border-radius:4px; }
+  .area-val{ font-family:'SF Mono','Consolas','Menlo',monospace; font-size:13px; text-align:right; color:var(--ink); flex:0 0 60px; }
+
+  /* ===== TASK TABLE ===== */
+  .task-table{ width:100%; border-collapse:collapse; }
+  .task-table thead th{
+    text-align:left; font-family:'SF Mono','Consolas','Menlo',monospace;
+    font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint); font-weight:500; padding:0 12px 12px;
+    border-bottom:1px solid var(--ink);
+  }
+  .task-table tbody td{ padding:13px 12px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:top; }
+  .task-table tbody tr:hover td{ background:#FBF7EF; }
+  .t-code{ font-family:'SF Mono','Consolas','Menlo',monospace; font-size:12px; color:var(--ink-soft); white-space:nowrap; }
+  .t-title{ color:var(--ink); line-height:1.4; }
+  .t-area{ display:block; font-size:11px; color:var(--ink-faint); margin-top:3px; }
+  .t-num{ font-family:'SF Mono','Consolas','Menlo',monospace; text-align:right; white-space:nowrap; }
+
+  /* filter toolbar */
+  .filter-bar{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .filter-btn{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:20px;
+    padding:5px 14px; font-size:12px; font-weight:500; color:var(--ink-soft);
+    cursor:pointer; transition:all .12s;
+  }
+  .filter-btn:hover{ border-color:var(--navy); color:var(--navy); }
+  .filter-btn.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+
+  /* ===== BADGES ===== */
+  .badge{ display:inline-block; font-family:'SF Mono','Consolas','Menlo',monospace; font-size:10.5px; padding:3px 9px; border-radius:20px; white-space:nowrap; }
+  .b-backlog{ background:var(--slate-soft); color:#444; }
+  .b-progress{ background:var(--navy-soft); color:var(--navy); }
+  .b-done{ background:var(--olive-soft); color:var(--olive); }
+  .b-hold{ background:var(--rust-soft); color:var(--rust); }
+  .b-test{ background:var(--amber-soft); color:var(--amber); }
+
+  /* ===== CUSTOMER CARDS ===== */
+  .cust-grid{ display:flex; flex-direction:column; gap:10px; }
+  .cust-card{ background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
+  .cust-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; }
+  .cust-name{ font-size:14.5px; font-weight:600; }
+  .cust-area{ font-size:12px; color:var(--ink-faint); margin-top:3px; }
+  .cust-hours{ font-size:20px; font-weight:700; white-space:nowrap; }
+  .cust-bar{ display:flex; height:7px; border-radius:4px; overflow:hidden; background:var(--line); }
+
+  /* ===== CALLOUTS ===== */
+  .callouts{ display:flex; flex-wrap:wrap; gap:14px; margin-top:24px; }
+  .callout{ border-left:3px solid var(--rust); padding:4px 0 4px 16px; flex:1 1 220px; min-width:220px; }
+  .callout .ctitle{ font-size:13px; font-weight:600; margin-bottom:5px; }
+  .callout .ctext{ font-size:12.5px; color:var(--ink-soft); line-height:1.55; }
+
+  .nocust-note{ margin-top:18px; padding:16px 18px; background:#F1EFE4; border-radius:var(--radius); font-size:13px; color:var(--ink-soft); line-height:1.6; }
+
+  /* ===== AREA DETAIL CARDS (Напрямки tab) ===== */
+  .area-cards{ display:flex; flex-direction:column; gap:12px; }
+  .area-card{ background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; }
+  .area-card-header{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .area-card-name{ font-size:15px; font-weight:600; }
+  .area-card-stats{ display:flex; gap:20px; margin-top:4px; }
+  .area-card-stat{ font-size:12px; color:var(--ink-faint); }
+  .area-card-stat strong{ color:var(--ink); }
+  .area-tasks{ display:flex; flex-direction:column; gap:4px; }
+  .area-task-row{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px; font-size:13px; }
+  .area-task-row:hover{ background:#FAF8F3; }
+  .area-task-code{ font-family:'SF Mono','Consolas','Menlo',monospace; font-size:11px; color:var(--ink-faint); flex:0 0 70px; }
+  .area-task-title{ flex:1 1 auto; color:var(--ink); line-height:1.4; }
+  .area-task-est{ font-family:'SF Mono','Consolas','Menlo',monospace; font-size:12px; color:var(--ink); flex:0 0 50px; text-align:right; }
+
+  footer{ padding:32px 0 48px; font-size:12px; color:var(--ink-faint); line-height:1.6; border-top:1px solid var(--line); margin-top:40px; }
+
+  @media(max-width:720px){
+    .wrap{ padding:0 16px 48px; }
+    .topnav{ padding:0 16px; overflow-x:auto; }
+    .area-name{ flex:0 0 140px; font-size:12px; }
+    .task-table{ display:block; overflow-x:auto; }
+    .callout{ flex:1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV TABS -->
+<nav class="topnav">
+  <div class="brand"><span>◆</span>Sprint 29</div>
+  <button class="tab-btn active" onclick="switchTab('overview', this)">Огляд</button>
+  <button class="tab-btn" onclick="switchTab('areas', this)">Напрямки</button>
+  <button class="tab-btn" onclick="switchTab('tasks', this)">Задачі</button>
+  <button class="tab-btn" onclick="switchTab('customers', this)">Замовники</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ======================== TAB: ОГЛЯД ======================== -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="page-header">
+    <p class="eyebrow">Огляд спринту · IT, команда Commerce</p>
+    <h1>Sprint 29 Commerce</h1>
+    <p class="lede">Звіт по запланованих задачах розробки та бізнес-аналізу: обсяг роботи, статус виконання, навантаження по напрямках та по замовниках.</p>
+    <div class="header-meta">
+      <span>Сформовано <strong>07.07.2026</strong></span>
+      <span>Джерело <strong>Jira (Better Excel Plugin)</strong></span>
+      <span>Задач у спринті <strong>92</strong></span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="metrics">
+      <div class="metric"><div class="num">92</div><div class="lbl">задач у спринті</div></div>
+      <div class="metric"><div class="num">825<span> год</span></div><div class="lbl">сумарна оцінка</div></div>
+      <div class="metric"><div class="num">498<span> год</span></div><div class="lbl">вже виконано</div></div>
+      <div class="metric"><div class="num">25</div><div class="lbl">об'ємних задач (≥16 год)</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label"><h2>Статус виконання</h2><span class="note">92 задачі</span></div>
+    <div class="status-bar">
+      <div class="status-seg" style="width:46.7%; background:#918C7E;">Беклог</div>
+      <div class="status-seg" style="width:17.4%; background:#2A3142;">В роботі</div>
+      <div class="status-seg" style="width:12.0%; background:#A6781F;"></div>
+      <div class="status-seg" style="width:19.6%; background:#5C6B3F;"></div>
+      <div class="status-seg" style="width:1.1%; background:#B14A2E;"></div>
+    </div>
+    <div class="status-legend">
+      <span><span class="dot" style="background:#918C7E;"></span>Беклог — 43</span>
+      <span><span class="dot" style="background:#2A3142;"></span>В роботі — 16</span>
+      <span><span class="dot" style="background:#A6781F;"></span>Тестування — 11</span>
+      <span><span class="dot" style="background:#5C6B3F;"></span>Готово — 18</span>
+      <span><span class="dot" style="background:#B14A2E;"></span>На паузі — 1</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label"><h2>Навантаження по напрямках</h2><span class="note">оцінка, год</span></div>
+    <div id="areaRowsOv"></div>
+  </div>
+
+  <div class="section">
+    <div class="callouts">
+      <div class="callout">
+        <div class="ctitle">Домінуючий замовник</div>
+        <div class="ctext">Глущенко Вікторія — 11 задач (140 год), 8 з яких ще в беклозі. Напрямок «Передзамовлення» — найбільш навантажений у спринті.</div>
+      </div>
+      <div class="callout">
+        <div class="ctitle">Виконання зросло</div>
+        <div class="ctext">18 задач у статусі «Готово» проти 12 у попередньому спринті — команда закрила на 50% більше задач.</div>
+      </div>
+      <div class="callout">
+        <div class="ctitle">Великі незакриті задачі</div>
+        <div class="ctext">COM-5210 (IIT Wrapper) залишається відкритою вже 2 спринти поспіль з оцінкою 48 год і залишком 160 год — варто переглянути скоуп.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TAB: НАПРЯМКИ ======================== -->
+<div id="tab-areas" class="tab-panel">
+  <div class="page-header">
+    <p class="eyebrow">Напрямки роботи</p>
+    <h1>Розподіл по напрямках</h1>
+    <p class="lede">Задачі спринту згруповані за Epic — бізнес-напрямком або продуктовою областю.</p>
+  </div>
+  <div class="area-cards" id="areaCards"></div>
+</div>
+
+<!-- ======================== TAB: ЗАДАЧІ ======================== -->
+<div id="tab-tasks" class="tab-panel">
+  <div class="page-header">
+    <p class="eyebrow">Перелік задач</p>
+    <h1>Найбільш об'ємні задачі</h1>
+    <p class="lede">Задачі з оцінкою ≥ 16 год — найбільш ресурсоємні елементи спринту.</p>
+  </div>
+  <div class="filter-bar" id="filterBar"></div>
+  <table class="task-table">
+    <thead>
+      <tr>
+        <th style="width:8%;">Код</th>
+        <th style="width:40%;">Задача</th>
+        <th style="width:15%;">Виконавець</th>
+        <th style="width:13%;">Статус</th>
+        <th style="width:9%; text-align:right;">Оцінка</th>
+        <th style="width:9%; text-align:right;">Залишок</th>
+      </tr>
+    </thead>
+    <tbody id="taskRowsEl"></tbody>
+  </table>
+</div>
+
+<!-- ======================== TAB: ЗАМОВНИКИ ======================== -->
+<div id="tab-customers" class="tab-panel">
+  <div class="page-header">
+    <p class="eyebrow">Аналітика по замовниках</p>
+    <h1>Замовники спринту</h1>
+    <p class="lede">43 із 92 задач прив'язано до конкретного бізнес-замовника.</p>
+  </div>
+  <div class="cust-grid" id="custGridEl"></div>
+  <div class="nocust-note">
+    <strong>49 задач (53% спринту)</strong> не мають прив'язки до конкретного замовника — це переважно внутрішні технічні та інфраструктурні роботи (рефакторинг, DAX-доробки, організаційні задачі), типові для технічного спринту.
+  </div>
+</div>
+
+<footer>
+  Звіт сформовано на основі експорту Jira за станом на 07.07.2026. Показано задачі з оцінкою часу від 16 годин — найбільш ресурсоємні елементи поточного спринту. Повний перелік усіх 92 задач доступний за запитом.
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+// ===== TAB SWITCHING =====
+function switchTab(id, btn) {
+  var panels = document.querySelectorAll('.tab-panel');
+  for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+  btn.classList.add('active');
+}
+
+// ===== DATA =====
+var areas = [
+  {label:"Кабінет постачальника", value:171},
+  {label:"Передзамовлення", value:156},
+  {label:"EDI та Вчасно КЕП", value:76},
+  {label:"Supply Chain", value:41},
+  {label:"Звіт по викладці", value:40},
+  {label:"EDI — Supply chain", value:26},
+  {label:"Комерція", value:24},
+  {label:"EDI та Marketplace", value:16},
+  {label:"EDI Panel 2.0", value:16}
+];
+
+var tasks = [
+  {code:'COM-5210', title:'[DEV] Розробка та налаштування нового сервісу IIT Wrapper та інтеграція з Вчасно КЕП', area:'EDI та Вчасно КЕП', status:'В роботі', assignee:'Гіренко-Самарін О.', est:48, remain:160},
+  {code:'COM-5081', title:'DAX.BA. Видалення блокувань', area:'Інше', status:'Беклог', assignee:'Лимар Л.', est:40, remain:12},
+  {code:'COM-5389', title:'DAX. DEV. Помилки собівартості', area:'Інше', status:'Беклог', assignee:'Грищенко В.', est:40, remain:39},
+  {code:'COM-5230', title:'Розробка promo-self-service', area:'Інше', status:'Готово', assignee:'Грищенко В.', est:40, remain:19},
+  {code:'COM-5344', title:'ПЗ. Опис. Налаштування передзамовлень. Передплата', area:'Передзамовлення', status:'Беклог', assignee:'Куваєв Я.', est:32, remain:32},
+  {code:'COM-5170', title:'DAX.BA. Маржа від ціни постачальника', area:'Інше', status:'Тестування', assignee:'Лимар Л.', est:24, remain:0},
+  {code:'COM-5330', title:'DAX. BA. ERC — резервування клієнтських замовлень (Preorder)', area:'Передзамовлення', status:'Беклог', assignee:'Мєлай В.', est:24, remain:11},
+  {code:'COM-5327', title:'DAX. DEV. Зміна к-ті товару на крос постачальнику Preorder', area:'Передзамовлення', status:'Беклог', assignee:'Саркан В.', est:24, remain:24},
+  {code:'COM-5137', title:'DAX.BA. Бек компенс по кредитному продукту', area:'Інше', status:'Беклог', assignee:'Лимар Л.', est:24, remain:24},
+  {code:'COM-5302', title:'Кредити конкурентів в ОЛАП, рівень моря для матриці активації', area:'Комерція', status:'В роботі', assignee:'Глушко С.', est:24, remain:24},
+  {code:'COM-5252', title:'[BA] — Інвестігейт звітності «Перетворювач»', area:'Кабінет постачальника', status:'Беклог', assignee:'Лещенко Р.', est:24, remain:24},
+  {code:'COM-5149', title:'[BA] Тестування API /pm-layout-report (ідеальна матриця)', area:'Звіт по викладці', status:'В роботі', assignee:'Коцар А.', est:24, remain:6},
+  {code:'COM-5332', title:'DAX. BA. ERC — наступна ітерація', area:'EDI-Supply chain', status:'В роботі', assignee:'Мєлай В.', est:16, remain:0},
+  {code:'COM-5371', title:'DEV.DAX. ПЗ. WEB-сервіс керування доступом до передплати', area:'Передзамовлення', status:'В роботі', assignee:'Грищенко В.', est:16, remain:16},
+  {code:'COM-5331', title:'DAX. BA. Процес перерезервування з Preorder на Virtual', area:'Передзамовлення', status:'Беклог', assignee:'Мєлай В.', est:16, remain:16},
+  {code:'COM-5233', title:'DAX. DEV. Аналіз доробок для управління по СКЮ на магазинах', area:'Supply Chain', status:'В роботі', assignee:'Саркан В.', est:16, remain:0},
+  {code:'COM-5169', title:'[BA] Ревізія вимог та структурування документації сервісу викладки', area:'Звіт по викладці', status:'В роботі', assignee:'Коцар А.', est:16, remain:10},
+  {code:'COM-5336', title:'[BA] Збір та опис вимог до реалізації EDI Panel 2.0', area:'EDI Panel 2.0', status:'Беклог', assignee:'Коцар А.', est:16, remain:13},
+  {code:'COM-5345', title:'[DEV] Розробка асинхронного підписання документів', area:'EDI та Вчасно КЕП', status:'Готово', assignee:'Гіренко-Самарін О.', est:16, remain:0},
+  {code:'COM-5255', title:'Доробка прототипу — історія (групування та статуси)', area:'Кабінет постачальника', status:'В роботі', assignee:'Лещенко Р.', est:16, remain:0},
+  {code:'COM-5360', title:'[BE] — Перевірка некондиції', area:'Кабінет постачальника', status:'Беклог', assignee:'Скидан П.', est:16, remain:16},
+  {code:'COM-5339', title:'[BE] — Доробка валідації промо (зняття обмежень)', area:'Кабінет постачальника', status:'Готово', assignee:'Скидан П.', est:16, remain:16},
+  {code:'COM-5200', title:'BY. DEV. Збереження історичних даних по прогнозам', area:'Supply Chain', status:'Беклог', assignee:'Морозенко С.', est:16, remain:16},
+  {code:'COM-4785', title:'[BA] Опис доопрацювань методу генерації PDF договору мерчанта', area:'EDI та Marketplace', status:'Готово', assignee:'Коцар А.', est:16, remain:8},
+  {code:'COM-5394', title:'Тестування доробки — Перевірка некондиції', area:'Кабінет постачальника', status:'Беклог', assignee:'Мазун Н.', est:16, remain:16}
+];
+
+var customers = [
+  {name:'Глущенко Вікторія Іванівна', tasks:11, est:140, area:'Передзамовлення', statuses:{backlog:8, progress:2, done:1}},
+  {name:'Нікітенко Дмитрій Юрійович', tasks:3, est:36, area:'Supply Chain / Інше', statuses:{backlog:1, progress:1, test:1}},
+  {name:'Яцків Микола Вікторович', tasks:6, est:29, area:'Кабінет постачальника / Маркетплейс', statuses:{backlog:4, progress:2}},
+  {name:'Кліоц Олена Євгеніївна', tasks:2, est:24, area:'Інше', statuses:{backlog:1, test:1}},
+  {name:'Токарчук Юрій Іванович', tasks:1, est:24, area:'Комерція', statuses:{progress:1}},
+  {name:'Подолкін Олексій Вячеславович', tasks:2, est:24, area:'EDI-Supply chain', statuses:{progress:1, done:1}},
+  {name:'Куваєв Ярослав Геннадійович', tasks:1, est:16, area:'Передзамовлення', statuses:{progress:1}},
+  {name:'Сулаєв Кирило Дмитрович', tasks:1, est:8, area:'Інше', statuses:{hold:1}}
+];
+
+var statusColors = {backlog:'#918C7E', progress:'#2A3142', test:'#A6781F', done:'#5C6B3F', hold:'#B14A2E'};
+var badgeMap = {'Беклог':'b-backlog','В роботі':'b-progress','Готово':'b-done','На паузі':'b-hold','Тестування':'b-test'};
+
+// ===== AREA BARS (overview tab) =====
+var maxArea = 0;
+for (var i = 0; i < areas.length; i++) if (areas[i].value > maxArea) maxArea = areas[i].value;
+var areaRowsOv = document.getElementById('areaRowsOv');
+for (var i = 0; i < areas.length; i++) {
+  var a = areas[i];
+  var pct = (a.value / maxArea * 100).toFixed(0);
+  var row = document.createElement('div');
+  row.className = 'area-row';
+  row.innerHTML = '<div class="area-name">' + a.label + '</div>' +
+    '<div class="area-bar-bg"><div class="area-bar-fill" style="width:' + pct + '%;"></div></div>' +
+    '<div class="area-val">' + a.value + ' год</div>';
+  areaRowsOv.appendChild(row);
+}
+
+// ===== AREA CARDS (areas tab) =====
+var areaCards = document.getElementById('areaCards');
+var areaOrder = ["Кабінет постачальника","Передзамовлення","EDI та Вчасно КЕП","Звіт по викладці","Supply Chain","EDI та Marketplace","EDI Panel 2.0","EDI-Supply chain","Комерція","Інше"];
+for (var ai = 0; ai < areaOrder.length; ai++) {
+  var areaName = areaOrder[ai];
+  var areaTasks = [];
+  var areaEst = 0;
+  for (var ti = 0; ti < tasks.length; ti++) {
+    if (tasks[ti].area === areaName) { areaTasks.push(tasks[ti]); areaEst += tasks[ti].est; }
+  }
+  if (areaTasks.length === 0) continue;
+  var card = document.createElement('div');
+  card.className = 'area-card';
+  var tasksHtml = '';
+  for (var ki = 0; ki < areaTasks.length; ki++) {
+    var t = areaTasks[ki];
+    tasksHtml += '<div class="area-task-row">' +
+      '<span class="area-task-code">' + t.code + '</span>' +
+      '<span class="area-task-title">' + t.title + ' <span class="badge ' + (badgeMap[t.status]||'b-backlog') + '">' + t.status + '</span></span>' +
+      '<span class="area-task-est">' + t.est + ' год</span>' +
+    '</div>';
+  }
+  card.innerHTML =
+    '<div class="area-card-header">' +
+      '<div>' +
+        '<div class="area-card-name">' + areaName + '</div>' +
+        '<div class="area-card-stats">' +
+          '<span class="area-card-stat"><strong>' + areaTasks.length + '</strong> задач</span>' +
+          '<span class="area-card-stat"><strong>' + areaEst + '</strong> год оцінка</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="area-tasks">' + tasksHtml + '</div>';
+  areaCards.appendChild(card);
+}
+
+// ===== TASK TABLE with filter =====
+var activeFilter = 'Всі';
+var filterBar = document.getElementById('filterBar');
+var allStatuses = ['Всі','Беклог','В роботі','Тестування','Готово'];
+for (var fi = 0; fi < allStatuses.length; fi++) {
+  (function(st){
+    var btn = document.createElement('button');
+    btn.className = 'filter-btn' + (st === 'Всі' ? ' active' : '');
+    btn.textContent = st;
+    btn.onclick = function() {
+      activeFilter = st;
+      var fbtns = document.querySelectorAll('.filter-btn');
+      for (var x = 0; x < fbtns.length; x++) fbtns[x].classList.remove('active');
+      btn.classList.add('active');
+      renderTasks();
+    };
+    filterBar.appendChild(btn);
+  })(allStatuses[fi]);
+}
+
+function renderTasks() {
+  var tbody = document.getElementById('taskRowsEl');
+  tbody.innerHTML = '';
+  for (var i = 0; i < tasks.length; i++) {
+    var t = tasks[i];
+    if (activeFilter !== 'Всі' && t.status !== activeFilter) continue;
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="t-code">' + t.code + '</td>' +
+      '<td class="t-title">' + t.title + '<span class="t-area">' + t.area + '</span></td>' +
+      '<td>' + t.assignee + '</td>' +
+      '<td><span class="badge ' + (badgeMap[t.status]||'b-backlog') + '">' + t.status + '</span></td>' +
+      '<td class="t-num">' + t.est + ' год</td>' +
+      '<td class="t-num">' + t.remain + ' год</td>';
+    tbody.appendChild(tr);
+  }
+}
+renderTasks();
+
+// ===== CUSTOMER CARDS =====
+var custGridEl = document.getElementById('custGridEl');
+for (var ci = 0; ci < customers.length; ci++) {
+  var c = customers[ci];
+  var barHtml = '';
+  var keys = Object.keys(c.statuses);
+  for (var ki2 = 0; ki2 < keys.length; ki2++) {
+    var k = keys[ki2];
+    var v = c.statuses[k];
+    var p = (v / c.tasks * 100).toFixed(1);
+    barHtml += '<div style="width:' + p + '%; background:' + statusColors[k] + ';"></div>';
+  }
+  var custCard = document.createElement('div');
+  custCard.className = 'cust-card';
+  custCard.innerHTML =
+    '<div class="cust-top">' +
+      '<div><div class="cust-name">' + c.name + '</div>' +
+      '<div class="cust-area">' + c.area + ' · ' + c.tasks + ' задач</div></div>' +
+      '<div class="cust-hours">' + c.est + ' год</div>' +
+    '</div>' +
+    '<div class="cust-bar">' + barHtml + '</div>';
+  custGridEl.appendChild(custCard);
+}
+</script>
+</body>
+</html>
